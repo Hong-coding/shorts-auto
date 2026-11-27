@@ -1,0 +1,31 @@
+# 문제 해결
+
+## 증상별 확인
+
+| 증상 | 원인 가설 | 확인 방법 | 조치 |
+|---|---|---|---|
+| `ffmpeg`를 찾을 수 없음 | FFmpeg 미설치 또는 PATH 미등록 | `ffmpeg -version` | `winget install Gyan.FFmpeg` 후 터미널 재시작 |
+| 자막 단계에서 `No such filter: 'ass'` | libass 없는 FFmpeg 빌드 | `ffmpeg -filters` 결과에 `ass` 없음 | full 빌드로 재설치 |
+| 자막 한글이 네모(□)로 나옴 | 시스템에 Malgun Gothic 없음 (macOS·Linux) | `editor.py`의 `Style:` 폰트 이름 | 설치된 한글 폰트(예: `NanumGothic`)로 변경 |
+| 소리가 안 나옴, 로그에 `TTS 실패 → 무음` | edge-tts 차단·네트워크 오류 | 로그의 예외 이름 | 네트워크 확인, `pip install -U edge-tts`, 유료 TTS로 교체 |
+| 콘솔 한글이 깨짐 | 콘솔 코드 페이지 문제 | | `set PYTHONIOENCODING=utf-8` 후 실행 |
+| 모든 장면이 단색 | 스톡 영상 키 없음 | 로그에 `KEY가 없어` | `.env`에 `PEXELS_API_KEY` 또는 `PIXABAY_API_KEY` 입력 |
+| 일부 장면만 단색 | 검색 결과 없음 | 로그에 `끝내 못 찾음` | `script.json`의 keyword를 더 일반적인 단어로 바꾸거나 프롬프트 규칙 보완 |
+| `JSON을 찾을 수 없습니다` | LLM 응답 형식 오류 | 오류 메시지에 응답 앞부분 출력 | 다시 실행, 또는 다른 모델 지정 |
+| 대본 생성 시 401·404 | 잘못된 키 또는 없어진 모델명 | HTTP 상태 코드 | 키 재발급, `OPENAI_MODEL`·`ANTHROPIC_MODEL`을 현재 모델명으로 지정 |
+| 영상이 목표보다 너무 짧거나 김 | LLM이 글자 수 규칙을 안 지킴 | `script.json` 글자 수 | `--seconds` 조정, 프롬프트 보완 |
+
+## 중간 산출물로 원인 찾기
+
+실행 폴더의 중간 파일을 순서대로 열어 보면 어느 단계에서 문제가 생겼는지 알 수 있습니다.
+
+| 파일 | 확인할 것 |
+|---|---|
+| `script.json` | 대본 내용, keyword가 적절한지 |
+| `audio_00.mp3` … | 음성이 정상인지 |
+| `src_00.mp4` … | 내려받은 영상이 장면과 맞는지 |
+| `scene_00.mp4` … | 크롭·길이가 맞는지 |
+| `subs.ass` | 자막 문구와 시간 |
+| `joined.mp4` | 자막 넣기 전 전체 영상 |
+
+FFmpeg 명령이 실패하면 `명령 실패:` 뒤에 FFmpeg의 오류 메시지 끝부분이 함께 출력됩니다.
