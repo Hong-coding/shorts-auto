@@ -1,0 +1,8 @@
+.env
+.venv/
+output/
+__pycache__/
+assets/bgm.mp3
+node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
