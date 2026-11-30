@@ -48,6 +48,7 @@ python -m shorts "주제"
 | 대본 | LLM 키 없음 | 데모 대본 |
 | 음성 | edge-tts 차단·네트워크 오류 | 글자 수로 길이를 추정한 무음 |
 | 소스 | 키 없음, 검색 결과 없음, 다운로드 실패 | Pixabay → 넓힌 검색어 재검색 → 단색 배경 |
+| 자막 | Whisper 미설치, 인식 실패, 대본과 불일치 | 그 장면만 글자 수 비율 |
 | 편집 | BGM 파일 없음 | BGM 없이 렌더링 |
 
 대체 동작이 일어나면 `[음성]`, `[소스]` 같은 로그로 알려 줍니다.
@@ -62,6 +63,7 @@ shorts-auto/
 │  ├─ tts.py       # ③ 음성
 │  ├─ footage.py   # ④ 스톡 영상 (Pexels → Pixabay → 재검색)
 │  ├─ editor.py    # ⑤ FFmpeg 편집·자막
+│  ├─ align.py     # ⑤ Whisper 자막 타이밍 정렬
 │  └─ util.py      # .env 로딩, ffmpeg 실행
 ├─ tests/          # 단위 테스트
 ├─ docs/           # 이 위키 (VitePress)

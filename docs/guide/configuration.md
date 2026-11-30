@@ -13,6 +13,8 @@
 | `ANTHROPIC_MODEL` | Claude 모델명 | `claude-sonnet-5-5` |
 | `PEXELS_API_KEY` | 스톡 영상 1순위 ([발급](https://www.pexels.com/api/)) | Pixabay만 사용 |
 | `PIXABAY_API_KEY` | 스톡 영상 2순위 ([발급](https://pixabay.com/api/docs/)) | Pexels만 사용 |
+| `SUBTITLE_TIMING` | `whisper` · `ratio` 자막 타이밍 방식 | `whisper` (미설치면 자동으로 `ratio`) |
+| `WHISPER_MODEL` | Whisper 모델 크기 | `base` |
 
 ::: tip 모델명
 기본 모델명은 작성 시점 기준입니다. 각 회사가 모델을 바꾸거나 없앨 수 있으니, 오류가 나면 각 사 문서에서 현재 모델명을 확인해 `.env`에 지정하십시오.
@@ -39,6 +41,25 @@ edge-tts에서 쓸 수 있는 한국어 음성 목록은 아래 명령으로 볼
 ```bash
 .venv\Scripts\edge-tts --list-voices | findstr ko-KR
 ```
+
+## Whisper 자막 타이밍 (선택)
+
+자막이 실제로 말하는 시각에 맞게 나오도록 하려면 Whisper를 추가로 설치합니다. torch가 함께 설치되어 용량이 큽니다(수백 MB).
+
+```bash
+.venv\Scripts\python -m pip install -r requirements-whisper.txt
+```
+
+설치하지 않으면 글자 수 비율로 타이밍을 정하며, 나머지 기능은 똑같이 동작합니다. 원리와 정확도 비교는 [⑤ 편집·자막](/pipeline/editor#3-자막)에 있습니다.
+
+| 모델 | 파일 크기 | 비고 |
+|---|---|---|
+| `tiny` | 약 75MB | 가장 빠름 |
+| `base` | 약 140MB | 기본값. 자막 글자는 대본을 쓰고 시각만 가져오므로 이 정도로 충분합니다 |
+| `small` | 약 460MB | 배경음이 섞인 음성 등 인식이 어려울 때 |
+| `large-v3` | 약 2.9GB | CPU에서는 매우 느립니다 |
+
+모델은 처음 쓸 때 `%USERPROFILE%\.cache\whisper`에 내려받아 두고 다음부터 다시 씁니다.
 
 ## 배경음악
 

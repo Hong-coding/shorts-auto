@@ -3,11 +3,12 @@
 전부 FFmpeg 명령으로 처리한다. 사람이 프리미어에서 하던 일을 단계별로 옮긴 것:
   1) 장면 클립 만들기   : 소스 영상을 1080x1920으로 꽉 채워 자르고(crop), 음성 길이만큼 자름
   2) 이어 붙이기        : concat demuxer (재인코딩 없이 빠르게)
-  3) 자막              : 장면 문장을 짧게 쪼개 ASS 자막 파일 생성 → ass 필터로 화면에 굽기
+  3) 자막              : 장면 문장을 짧게 쪼개고 Whisper로 시각을 맞춰(align.py) ASS 파일 생성 → ass 필터로 굽기
   4) BGM               : assets/bgm.mp3가 있으면 작게 깔아서 내레이션과 섞기
 """
 from pathlib import Path
 
+from . import align
 from .util import ROOT, log, run
 
 W, H, FPS = 1080, 1920, 30
@@ -52,19 +53,33 @@ def _ts(sec: float) -> str:
     return f"{int(h)}:{int(m):02d}:{s:05.2f}"
 
 
+def _ratio_times(chunks: list[str], adur: float) -> list[tuple[float, float]]:
+    """Whisper를 못 쓸 때의 대체: 장면 음성 길이를 글자 수 비율로 나눈다."""
+    total = sum(len(c) for c in chunks) or 1
+    times, cur = [], 0.0
+    for c in chunks:
+        d = adur * len(c) / total
+        times.append((cur, cur + d))
+        cur += d
+    return times
+
+
 def _write_ass(scenes: list[dict], audio_durs: list[float], path: Path) -> None:
-    """장면 안에서는 글자 수 비율로 시간을 나눠 조각 자막의 타이밍을 정한다.
-    (더 정확히 하려면 Whisper로 단어 단위 타임스탬프를 뽑으면 된다)"""
-    lines, t = [], 0.0
-    for scene, adur in zip(scenes, audio_durs):
-        chunks = _chunks(scene["text"])
-        total = sum(len(c) for c in chunks) or 1
-        cur = t
-        for c in chunks:
-            d = adur * len(c) / total
-            lines.append(f"Dialogue: 0,{_ts(cur)},{_ts(cur + d)},Default,,0,0,0,,{c}")
-            cur += d
+    """장면별 자막 조각의 시각을 Whisper로 정렬하고(align.py), 안 되면 글자 수 비율로 정한다."""
+    scene_chunks = [_chunks(s["text"]) for s in scenes]
+    audio_paths = [path.parent / f"audio_{i:02d}.mp3" for i in range(len(scenes))]
+    timings = align.chunk_timings(scene_chunks, [s["text"] for s in scenes],
+                                  audio_paths, audio_durs, path.parent)
+
+    lines, t, aligned = [], 0.0, 0
+    for i, (chunks, adur) in enumerate(zip(scene_chunks, audio_durs)):
+        times = timings[i] if timings and timings[i] else None
+        aligned += times is not None
+        for c, (s, e) in zip(chunks, times or _ratio_times(chunks, adur)):
+            lines.append(f"Dialogue: 0,{_ts(t + s)},{_ts(t + e)},Default,,0,0,0,,{c}")
         t += adur + PAD
+    if timings:
+        log("자막", f"Whisper 정렬 {aligned}/{len(scenes)}개 장면 (나머지는 글자 수 비율)")
 
     header = f"""[Script Info]
 ScriptType: v4.00+

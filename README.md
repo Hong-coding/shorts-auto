@@ -97,11 +97,12 @@ python -m venv .venv
 | 클립을 세로 화면에 꽉 차게 맞추기 | `scale=...:force_original_aspect_ratio=increase,crop=1080:1920` |
 | 내레이션 길이에 맞춰 컷 자르기 | `-t <음성 길이 + 0.3초>`, 짧으면 `-stream_loop -1`로 반복 |
 | 컷 이어 붙이기 | concat demuxer (`-c copy`, 재인코딩 없음) |
-| 자막 넣기 | 문장을 14자 안팎으로 쪼개 ASS 파일 생성 → `ass` 필터로 화면에 굽기 |
+| 자막 넣기 | 문장을 14자 안팎으로 쪼개고 Whisper로 말하는 시각을 찾아 ASS 파일 생성 → `ass` 필터로 굽기 |
 | 배경음악 깔기 | `volume=0.12` + `amix`로 내레이션과 섞기 |
 
-- 자막 타이밍은 장면 안에서 **글자 수 비율**로 나눕니다. 대체로 맞지만 완벽하지는 않습니다.
-  단어 단위로 정확히 맞추려면 Whisper로 음성의 타임스탬프를 뽑는 방식으로 바꾸면 됩니다.
+- 자막 타이밍은 **Whisper 단어 타임스탬프**로 맞춥니다(`align.py`). 자막 글자는 대본 원문을 쓰고 시각만 가져오며,
+  Whisper가 지어낸 말은 대본과 글자 서열 정렬로 걸러 냅니다. 평균 오차 0.06초(글자 수 비율 방식은 0.35초).
+  Whisper는 선택 설치입니다: `pip install -r requirements-whisper.txt`. 없으면 글자 수 비율로 대체합니다.
 - 자막 스타일(폰트·크기·위치)은 `_write_ass`의 `Style:` 한 줄에서 바꿉니다.
   `MarginV`가 아래쪽 여백이며, 틱톡 하단 UI에 가리지 않도록 크게 잡아 두었습니다.
 
@@ -146,6 +147,7 @@ shorts-auto/
 │  ├─ tts.py       # ③ 음성
 │  ├─ footage.py   # ④ 스톡 영상
 │  ├─ editor.py    # ⑤ FFmpeg 편집·자막
+│  ├─ align.py     # ⑤ Whisper 자막 타이밍 정렬
 │  └─ util.py      # .env 로딩, ffmpeg 실행
 ├─ tests/          # 단위 테스트 (python -m unittest discover tests)
 ├─ docs/           # 위키 (VitePress, npm run docs:dev)

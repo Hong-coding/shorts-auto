@@ -7,9 +7,9 @@
 ```
 
 ```
-......
+.............
 ----------------------------------------------------------------------
-Ran 6 tests in 0.036s
+Ran 13 tests in 0.047s
 
 OK
 ```
@@ -25,6 +25,19 @@ OK
 | `test_color_when_nothing_found` | 끝내 못 찾으면 단색 배경으로 대체한다 |
 | `test_no_keys_all_color` | 키가 하나도 없으면 검색 없이 전부 단색 배경이다 |
 | `test_same_video_not_reused` | 같은 영상을 두 장면에 쓰지 않는다 |
+
+[tests/test_align.py](https://github.com/Hong-coding/shorts-auto/blob/main/tests/test_align.py)는 Whisper 자막 정렬 로직을 검증합니다.
+Whisper를 실제로 돌리지 않고 단어 타임스탬프를 직접 넣으므로 빠르고, Whisper 설치 없이도 돌아갑니다.
+
+| 테스트 | 확인하는 것 |
+|---|---|
+| `test_follows_real_speech_not_char_ratio` | 말 사이 쉼을 반영하고, 앞쪽 무음은 건너뛰며, 쉼 동안 자막이 깜빡이지 않는다 |
+| `test_ignores_hallucinated_tail` | Whisper가 지어낸 말 때문에 조각 시각이 밀리지 않는다 (실제 사례) |
+| `test_tolerates_misrecognition` | "3초"를 "삼 초"로 들어도 나머지 글자로 맞춘다 |
+| `test_chunk_without_any_match_is_interpolated` | 통째로 잘못 들은 조각은 앞뒤 사이에 끼워 넣는다 |
+| `test_mostly_wrong_recognition_returns_none` | 대본과 거의 안 맞으면 글자 수 비율로 넘긴다 |
+| `test_last_end_capped_by_audio` | 마지막 자막이 음성 길이를 넘지 않는다 |
+| `test_no_words_returns_none` | 인식된 말이 없으면 글자 수 비율로 넘긴다 |
 
 ## 전체 흐름 확인 (데모 모드)
 

@@ -1,0 +1,2 @@
+# 선택: 자막 타이밍을 Whisper로 정확히 맞출 때만 설치 (torch 포함, 용량 큼)
+openai-whisper>=20250625
