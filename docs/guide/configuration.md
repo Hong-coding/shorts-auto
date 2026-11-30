@@ -20,7 +20,7 @@
 기본 모델명은 작성 시점 기준입니다. 각 회사가 모델을 바꾸거나 없앨 수 있으니, 오류가 나면 각 사 문서에서 현재 모델명을 확인해 `.env`에 지정하십시오.
 :::
 
-Pexels와 Pixabay 키가 **둘 다 없으면** 모든 장면이 단색 배경으로 만들어집니다.
+Pexels와 Pixabay 키가 **둘 다 없으면** 모든 장면이 그라데이션 배경으로 만들어집니다(`--no-motion`이면 단색).
 
 ## 명령 옵션
 
@@ -35,6 +35,8 @@ python -m shorts "주제" [옵션]
 | `--voice` | `ko-KR-SunHiNeural` | edge-tts 음성. 남성은 `ko-KR-InJoonNeural` |
 | `--rate` | `+10%` | 말하기 속도. 예: `+0%`, `+20%` |
 | `--demo` | 꺼짐 | 키가 있어도 데모 대본 사용 |
+| `--no-motion` | 꺼짐 | Ken Burns 확대·이동과 그라데이션 배경 끄기 (처리 시간 단축) |
+| `--transition` | `fade` | 장면 전환 효과. `slideup`, `smoothleft`, `circleopen` 등 FFmpeg xfade 효과 이름, 또는 `none` |
 
 edge-tts에서 쓸 수 있는 한국어 음성 목록은 아래 명령으로 볼 수 있습니다.
 

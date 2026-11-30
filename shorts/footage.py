@@ -4,7 +4,7 @@
   1) Pexels  — keyword 그대로
   2) Pixabay — keyword 그대로
   3) LLM에게 더 일반적인 검색어를 받아 Pexels → Pixabay 재검색
-  4) 단색 배경
+  4) 기본 배경
 
 Pexels·Pixabay 모두 무료 API 키로 상업적 이용이 가능한 영상을 제공한다(라이선스 원문 확인 권장).
 """
@@ -100,7 +100,7 @@ def _download(url: str, out: Path) -> None:
 def collect(scenes: list[dict], workdir: Path) -> list[dict]:
     """장면마다 {'path': Path} 또는 {'color': '0x..'} 를 돌려준다."""
     if not (os.environ.get("PEXELS_API_KEY") or os.environ.get("PIXABAY_API_KEY")):
-        log("소스", "PEXELS_API_KEY·PIXABAY_API_KEY가 없어 모든 장면을 단색 배경으로 만듭니다.")
+        log("소스", "PEXELS_API_KEY·PIXABAY_API_KEY가 없어 모든 장면을 기본 배경(그라데이션)으로 만듭니다.")
         return [{"color": FALLBACK_COLORS[i % len(FALLBACK_COLORS)]} for i in range(len(scenes))]
 
     sources, used, credits = [], set(), []
@@ -115,14 +115,14 @@ def collect(scenes: list[dict], workdir: Path) -> list[dict]:
                 found = _find(broader, used)
 
         if not found:
-            log("소스", f"장면 {i + 1} 끝내 못 찾음 → 단색 배경")
+            log("소스", f"장면 {i + 1} 끝내 못 찾음 → 기본 배경")
             sources.append({"color": FALLBACK_COLORS[i % len(FALLBACK_COLORS)]})
             continue
         try:
             out = workdir / f"src_{i:02d}.mp4"
             _download(found["url"], out)
         except Exception as e:
-            log("소스", f"장면 {i + 1} 다운로드 실패 → 단색 배경 ({e})")
+            log("소스", f"장면 {i + 1} 다운로드 실패 → 기본 배경 ({e})")
             sources.append({"color": FALLBACK_COLORS[i % len(FALLBACK_COLORS)]})
             continue
         used.add(found["id"])

@@ -12,7 +12,7 @@ python -m shorts "아침 커피 마시기 좋은 시간"
  ①② planner.py   LLM에게 장면별 JSON 대본 요청 ─────▶ script.json
  ③  tts.py       장면마다 내레이션 mp3 생성 ────────▶ audio_00.mp3 …
  ④  footage.py   keyword로 스톡 영상 검색·다운로드 ───▶ src_00.mp4 …
- ⑤  editor.py    클립 자르기 → 이어 붙이기 → 자막 → BGM ▶ final.mp4
+ ⑤  editor.py    클립·움직임 → 장면 전환 → 자막 → BGM ─▶ final.mp4
  ⑥  main.py      제목·본문·해시태그 정리 ─────────────▶ upload.txt
 ```
 
@@ -26,7 +26,7 @@ python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 ```
 
-**API 키 없이 흐름만 확인** (고정 데모 대본 + 단색 배경):
+**API 키 없이 흐름만 확인** (고정 데모 대본 + 그라데이션 배경):
 
 ```bash
 .venv\Scripts\python -m shorts "아무 주제" --demo
@@ -38,7 +38,7 @@ python -m venv .venv
 |---|---|---|
 | `OPENAI_API_KEY` 또는 `ANTHROPIC_API_KEY` | 대본 생성 | 데모 대본 |
 | `PEXELS_API_KEY` | 스톡 영상 1순위 ([무료 발급](https://www.pexels.com/api/)) | Pixabay만 사용 |
-| `PIXABAY_API_KEY` | 스톡 영상 2순위 ([무료 발급](https://pixabay.com/api/docs/)) | Pexels만 사용 (둘 다 없으면 단색 배경) |
+| `PIXABAY_API_KEY` | 스톡 영상 2순위 ([무료 발급](https://pixabay.com/api/docs/)) | Pexels만 사용 (둘 다 없으면 그라데이션 배경) |
 
 ```bash
 .venv\Scripts\python -m shorts "직장인 점심시간 5분 스트레칭" --scenes 6 --seconds 40
@@ -54,7 +54,7 @@ python -m venv .venv
 | `credits.txt` | 사용한 Pexels 영상 출처 |
 | `subs.ass`, `scene_*.mp4` 등 | 중간 산출물 (문제 생길 때 확인용) |
 
-옵션: `--voice ko-KR-InJoonNeural`(남성 음성), `--rate +15%`(말 빠르게).
+옵션: `--voice ko-KR-InJoonNeural`(남성 음성), `--rate +15%`(말 빠르게), `--transition slideup`(장면 전환 효과), `--no-motion`(움직임 끄기).
 배경음악은 `assets/bgm.mp3`에 넣으면 자동으로 작게 섞입니다(라이선스 확인된 음원만 사용).
 
 ## 2. 단계별 설명
@@ -84,7 +84,7 @@ python -m venv .venv
   `_edge_tts` 함수만 교체하면 됩니다.
 
 ### ④ 소스 수집 — `footage.py`
-- 검색 순서: **Pexels → Pixabay → LLM으로 넓힌 검색어 재검색 → 단색 배경**.
+- 검색 순서: **Pexels → Pixabay → LLM으로 넓힌 검색어 재검색 → 그라데이션 배경**.
 - Pexels 영상 검색 API에 `keyword`와 `orientation=portrait`를 넣어 세로 영상을 찾습니다.
 - 해상도는 1920에 가장 가까운 파일을 고르고(4K는 너무 무거워서 제외), 이미 쓴 영상은 건너뛰어 반복을 막습니다.
 - AI 생성 영상(Runway, Sora 계열)이나 이미지(DALL·E)로 바꾸려면 이 파일만 교체하면 됩니다.
@@ -96,7 +96,8 @@ python -m venv .venv
 |---|---|
 | 클립을 세로 화면에 꽉 차게 맞추기 | `scale=...:force_original_aspect_ratio=increase,crop=1080:1920` |
 | 내레이션 길이에 맞춰 컷 자르기 | `-t <음성 길이 + 0.3초>`, 짧으면 `-stream_loop -1`로 반복 |
-| 컷 이어 붙이기 | concat demuxer (`-c copy`, 재인코딩 없음) |
+| 천천히 확대·이동 (Ken Burns) | `zoompan` (장면마다 확대·축소·위아래 훑기를 번갈아) |
+| 장면 전환 | `xfade` (기본 `fade` 0.25초, `--transition`으로 변경) |
 | 자막 넣기 | 문장을 14자 안팎으로 쪼개고 Whisper로 말하는 시각을 찾아 ASS 파일 생성 → `ass` 필터로 굽기 |
 | 배경음악 깔기 | `volume=0.12` + `amix`로 내레이션과 섞기 |
 

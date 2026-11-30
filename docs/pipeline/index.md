@@ -9,7 +9,7 @@ python -m shorts "주제"
  ①② planner.py   LLM에게 장면별 JSON 대본 요청 ─────────▶ script.json
  ③  tts.py       장면마다 내레이션 mp3 생성 ────────────▶ audio_00.mp3 …
  ④  footage.py   keyword로 스톡 영상 검색·다운로드 ──────▶ src_00.mp4 …
- ⑤  editor.py    클립 자르기 → 이어 붙이기 → 자막 → BGM ─▶ final.mp4
+ ⑤  editor.py    클립·움직임 → 장면 전환 → 자막 → BGM ──▶ final.mp4
  ⑥  main.py      제목·본문·해시태그 정리 ───────────────▶ upload.txt
 ```
 
@@ -47,7 +47,7 @@ python -m shorts "주제"
 |---|---|---|
 | 대본 | LLM 키 없음 | 데모 대본 |
 | 음성 | edge-tts 차단·네트워크 오류 | 글자 수로 길이를 추정한 무음 |
-| 소스 | 키 없음, 검색 결과 없음, 다운로드 실패 | Pixabay → 넓힌 검색어 재검색 → 단색 배경 |
+| 소스 | 키 없음, 검색 결과 없음, 다운로드 실패 | Pixabay → 넓힌 검색어 재검색 → 그라데이션 배경 |
 | 자막 | Whisper 미설치, 인식 실패, 대본과 불일치 | 그 장면만 글자 수 비율 |
 | 편집 | BGM 파일 없음 | BGM 없이 렌더링 |
 
@@ -62,7 +62,7 @@ shorts-auto/
 │  ├─ planner.py   # ①② LLM 대본, 검색어 넓히기
 │  ├─ tts.py       # ③ 음성
 │  ├─ footage.py   # ④ 스톡 영상 (Pexels → Pixabay → 재검색)
-│  ├─ editor.py    # ⑤ FFmpeg 편집·자막
+│  ├─ editor.py    # ⑤ FFmpeg 편집 (Ken Burns, 장면 전환, 자막, BGM)
 │  ├─ align.py     # ⑤ Whisper 자막 타이밍 정렬
 │  └─ util.py      # .env 로딩, ffmpeg 실행
 ├─ tests/          # 단위 테스트
