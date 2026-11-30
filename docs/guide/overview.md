@@ -37,7 +37,8 @@ python -m shorts "직장인 점심시간 5분 스트레칭"
 | 음성 | edge-tts 7.x |
 | 스톡 영상 | Pexels Video API, Pixabay Video API |
 | 편집 | FFmpeg (libass 포함 빌드, 검증: 8.0.1 gyan.dev full build) |
+| 자막 타이밍 | openai-whisper 20250625 (선택, CPU torch 2.15) |
 | 위키 | VitePress 1.6.3, GitHub Pages |
 
-외부 Python 의존성은 `requests`와 `edge-tts` 두 개뿐입니다. 편집은 MoviePy 같은 라이브러리 없이 FFmpeg 명령을 직접 부릅니다.
+필수 Python 의존성은 `requests`와 `edge-tts` 두 개뿐이고, Whisper는 선택 설치입니다. 편집은 MoviePy 같은 라이브러리 없이 FFmpeg 명령을 직접 부릅니다.
 FFmpeg에서 프리미어로 하던 작업 하나하나가 어떤 옵션에 해당하는지 그대로 보이기 때문입니다.

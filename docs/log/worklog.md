@@ -61,3 +61,31 @@
 - GitHub 공개 저장소 [Hong-coding/shorts-auto](https://github.com/Hong-coding/shorts-auto) 생성
 
 **아직 검증하지 못한 것**: 실제 API 키로 하는 LLM 대본 생성과 Pexels·Pixabay 검색. [테스트](/guide/testing#아직-실제로-확인하지-못한-것) 참고.
+
+## 2026-11-30 — Whisper 자막 타이밍
+
+**목표**: 글자 수 비율로 정하던 자막 시각을, 실제로 말하는 시각에 맞춘다(로드맵 2번).
+
+**변경 사항**:
+- `shorts/align.py` 추가: 장면 음성을 Whisper(`word_timestamps=True`, 대본을 `initial_prompt`로 제공)로 분석해 단어별 시각을 받고, 대본과 글자 단위로 서열 정렬(difflib)해 자막 조각의 시작·끝을 정합니다. 자막 글자는 대본 원문을 그대로 씁니다.
+- `editor.py`: `align.chunk_timings` 결과를 쓰고, 장면별로 정렬에 실패하면 글자 수 비율로 대체합니다.
+- 설정: `SUBTITLE_TIMING`(whisper·ratio), `WHISPER_MODEL`(기본 base). Whisper는 `requirements-whisper.txt`로 선택 설치합니다.
+- 실행 폴더에 `align.json`(대본, 인식 결과, 조각별 시각)을 남깁니다.
+- `tests/test_align.py`: 정렬 로직 테스트 7개. 전체 13개 통과.
+
+**겪은 문제와 해결**:
+- 처음에는 대본과 인식 결과를 글자 위치 비율로 맞췄습니다. 그런데 Whisper가 말이 끝난 뒤 무음에서 `comparable to a front這麼`라는 없는 말을 지어내, 그만큼 위치가 밀려 한 조각이 1.3초 늦게 나왔습니다.
+- difflib 서열 정렬로 바꿔 대본과 짝이 없는 글자를 무시하게 하자 해당 조각의 오차가 0.01초로 줄었습니다.
+
+**검증** (데모 대본 5장면, 자막 조각 13개, 정답은 edge-tts WordBoundary 시각):
+
+| 방법 | 평균 오차 | 최대 오차 |
+|---|---|---|
+| 글자 수 비율 (이전) | 0.347초 | 0.715초 |
+| Whisper + 비율 매핑 (첫 시도) | 0.157초 | 1.296초 |
+| Whisper + 서열 정렬 (현재) | 0.059초 | 0.095초 |
+
+- 1.9초 지점 화면을 추출해, 실제로 읽고 있는 조각("언제 마시는 게 가장")이 표시되는 것을 확인했습니다. 이전 방식이었다면 앞 조각이 남아 있을 시점입니다.
+- 처리 시간은 데모 기준 약 16초에서 35~75초로 늘었습니다(CPU, Whisper base, 2회 측정).
+
+**확인한 환경**: openai-whisper 20250625, torch 2.15.0+cpu (프로젝트 `.venv`), GPU 없음.

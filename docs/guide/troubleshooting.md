@@ -13,6 +13,9 @@
 | 일부 장면만 단색 | 검색 결과 없음 | 로그에 `끝내 못 찾음` | `script.json`의 keyword를 더 일반적인 단어로 바꾸거나 프롬프트 규칙 보완 |
 | `JSON을 찾을 수 없습니다` | LLM 응답 형식 오류 | 오류 메시지에 응답 앞부분 출력 | 다시 실행, 또는 다른 모델 지정 |
 | 대본 생성 시 401·404 | 잘못된 키 또는 없어진 모델명 | HTTP 상태 코드 | 키 재발급, `OPENAI_MODEL`·`ANTHROPIC_MODEL`을 현재 모델명으로 지정 |
+| 로그에 `openai-whisper가 없어` | Whisper 미설치 | `python -c "import whisper"` | `pip install -r requirements-whisper.txt` (설치 안 해도 동작은 함) |
+| 자막이 일부 장면에서 어긋남 | Whisper 인식 실패, 대본과 불일치 | 실행 폴더의 `align.json`에서 `recognized`와 대본 비교 | `WHISPER_MODEL=small`로 올리기, BGM 없이 확인 |
+| Whisper 단계가 너무 느림 | CPU에서 큰 모델 사용 | `WHISPER_MODEL` 값 | `base` 또는 `tiny`로 낮추기 |
 | 영상이 목표보다 너무 짧거나 김 | LLM이 글자 수 규칙을 안 지킴 | `script.json` 글자 수 | `--seconds` 조정, 프롬프트 보완 |
 
 ## 중간 산출물로 원인 찾기
@@ -25,6 +28,7 @@
 | `audio_00.mp3` … | 음성이 정상인지 |
 | `src_00.mp4` … | 내려받은 영상이 장면과 맞는지 |
 | `scene_00.mp4` … | 크롭·길이가 맞는지 |
+| `align.json` | Whisper가 들은 문장과 조각별 시각 |
 | `subs.ass` | 자막 문구와 시간 |
 | `joined.mp4` | 자막 넣기 전 전체 영상 |
 

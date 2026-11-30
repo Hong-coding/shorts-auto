@@ -24,5 +24,5 @@ features:
   - title: ④ 스톡 영상 자동 수집
     details: Pexels → Pixabay → 넓힌 검색어로 재검색 → 단색 배경 순서로 장면에 맞는 영상을 내려받습니다.
   - title: ⑤ FFmpeg 편집
-    details: 9:16 크롭, 음성 길이 맞춤, 이어 붙이기, 한국어 자막 굽기, BGM 믹스까지 명령 한 번에 처리합니다.
+    details: 9:16 크롭, 음성 길이 맞춤, 이어 붙이기, Whisper로 시각을 맞춘 한국어 자막, BGM 믹스까지 한 번에 처리합니다.
 ---
