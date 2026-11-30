@@ -22,7 +22,7 @@ features:
   - title: ③ 무료 음성
     details: edge-tts로 키 없이 한국어 내레이션을 만들고, 장면별 길이를 재서 컷과 자막 타이밍을 맞춥니다.
   - title: ④ 스톡 영상 자동 수집
-    details: Pexels → Pixabay → 넓힌 검색어로 재검색 → 단색 배경 순서로 장면에 맞는 영상을 내려받습니다.
+    details: Pexels → Pixabay → 넓힌 검색어로 재검색 → 그라데이션 배경 순서로 장면에 맞는 영상을 내려받습니다.
   - title: ⑤ FFmpeg 편집
-    details: 9:16 크롭, 음성 길이 맞춤, 이어 붙이기, Whisper로 시각을 맞춘 한국어 자막, BGM 믹스까지 한 번에 처리합니다.
+    details: 9:16 크롭, Ken Burns 확대·이동, 장면 전환, Whisper로 시각을 맞춘 한국어 자막, BGM 믹스까지 한 번에 처리합니다.
 ---

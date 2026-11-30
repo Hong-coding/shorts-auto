@@ -17,8 +17,9 @@ import json
 import os
 from pathlib import Path
 
-from .util import log
+from .util import log, run
 
+GAP = 0.5        # 장면 음성을 이어 붙일 때 사이에 넣는 무음(초). 장면 경계에서 단어가 섞이지 않게 한다
 TAIL = 0.3       # 마지막 조각이 말 끝난 직후 바로 사라지지 않도록 남겨 두는 시간(초)
 MIN_MATCH = 0.5  # 대본 글자 중 이 비율 이상이 인식 결과와 짝지어져야 Whisper 시각을 믿는다
 
@@ -90,19 +91,38 @@ def chunk_timings(scene_chunks: list[list[str]], scene_texts: list[str],
     log("자막", f"Whisper({name}) 모델로 타이밍 정렬 중...")
     model = whisper.load_model(name)
 
+    # Whisper는 입력을 30초 창 단위로 처리해서, 4초짜리 장면도 30초 분량의 계산을 한다.
+    # 장면 음성을 사이에 무음(GAP)을 두고 한 파일로 이어 한 번에 인식한 뒤 장면별로 나눈다.
+    lengths = [adur + GAP for adur in audio_durs]
+    offsets = [sum(lengths[:i]) for i in range(len(lengths))]
+    joined = workdir / "align_input.wav"
+    inputs, graph = [], []
+    for i, (path, length) in enumerate(zip(audio_paths, lengths)):
+        inputs += ["-i", str(path)]
+        # atrim+apad(whole_dur): 각 구간 길이를 정확히 맞춰야 장면 경계(offsets)가 어긋나지 않는다
+        graph.append(f"[{i}:a]aresample=16000,atrim=0:{length:.3f},apad=whole_dur={length:.3f}[s{i}]")
+    graph.append("".join(f"[s{i}]" for i in range(len(lengths))) + f"concat=n={len(lengths)}:v=0:a=1[out]")
+    try:
+        run(["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(graph),
+             "-map", "[out]", "-ac", "1", str(joined)])
+        out = model.transcribe(
+            str(joined), language="ko", word_timestamps=True,
+            fp16=False,                          # CPU에서는 fp16을 쓸 수 없어 경고가 나므로 끈다
+            initial_prompt=" ".join(scene_texts),  # 대본을 힌트로 주면 인식이 정확해져 정렬도 좋아진다
+            temperature=0,                       # 결과가 미심쩍을 때 온도를 올려 다시 돌리는 재시도를 끈다(느려짐 방지)
+            condition_on_previous_text=False,
+        )
+        all_words = [w for seg in out.get("segments", []) for w in seg.get("words", [])]
+    except Exception as e:
+        log("자막", f"인식 실패 → 글자 수 비율 ({type(e).__name__})")
+        return None
+
     result, debug = [], []
-    for i, (chunks, text, path, adur) in enumerate(zip(scene_chunks, scene_texts, audio_paths, audio_durs)):
-        try:
-            out = model.transcribe(
-                str(path), language="ko", word_timestamps=True,
-                fp16=False,           # CPU에서는 fp16을 쓸 수 없어 경고가 나므로 끈다
-                initial_prompt=text,  # 대본을 힌트로 주면 인식이 정확해져 정렬도 좋아진다
-                condition_on_previous_text=False,
-            )
-            words = [w for seg in out.get("segments", []) for w in seg.get("words", [])]
-        except Exception as e:
-            log("자막", f"장면 {i + 1} 인식 실패 → 글자 수 비율 ({type(e).__name__})")
-            words = []
+    for i, (chunks, adur) in enumerate(zip(scene_chunks, audio_durs)):
+        # 단어의 가운데 시각이 들어가는 구간의 장면으로 나누고, 장면 시작 기준 시각으로 바꾼다
+        lo, hi = offsets[i], offsets[i] + lengths[i]
+        words = [{"word": w["word"], "start": max(w["start"] - lo, 0.0), "end": min(w["end"] - lo, adur)}
+                 for w in all_words if lo <= (w["start"] + w["end"]) / 2 < hi]
         recognized = "".join(_norm(w["word"]) for w in words)
         times = _map_chunks(chunks, recognized, _char_timeline(words), adur)
         if times is None:
